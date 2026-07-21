@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Roteiros — Fourton</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:      #f7f0e6;
+  --surface: #fffcf7;
+  --warm:    #ede3d0;
+  --gold:    #8a6b3a;
+  --gold-dk: #5c4520;
+  --brown:   #2e2010;
+  --text:    #1c1409;
+  --muted:   #5a4a30;
+  --line:    rgba(138,107,58,.2);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Inter', sans-serif;
+  font-weight: 300;
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--text);
+  background: var(--bg);
+  padding-top: 76px;
+}
+
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-thumb { background: var(--gold); }
+
+/* NAV */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 99;
+  background: rgba(247,240,230,.96);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+  padding: 0 48px;
+  height: 76px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.nav-brand {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.1rem; font-weight: 500;
+  letter-spacing: .22em; text-transform: uppercase;
+  color: var(--gold-dk);
+}
+.nav-label {
+  font-size: .72rem; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--muted); font-weight: 400;
+}
+
+/* PAGE */
+.page { max-width: 860px; margin: 0 auto; padding: 48px 32px 120px; }
+
+.page-header { margin-bottom: 40px; }
+.page-eyebrow {
+  font-size: .68rem; letter-spacing: .28em; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 10px; font-weight: 400;
+}
+.page-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2.6rem; font-weight: 400; line-height: 1.2;
+  color: var(--brown);
+}
+.page-title em { font-style: italic; color: var(--gold); }
+.page-desc {
+  margin-top: 14px; font-size: .9rem;
+  color: var(--muted); max-width: 520px; line-height: 1.8;
+}
+
+/* TABS */
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 24px; }
+.tab-btn {
+  font-family: 'Inter', sans-serif;
+  font-size: .72rem; font-weight: 400;
+  letter-spacing: .1em; text-transform: uppercase;
+  padding: 9px 18px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  cursor: pointer;
+  transition: all .18s;
+}
+.tab-btn:hover { background: var(--warm); color: var(--brown); }
+.tab-btn.active { background: var(--gold); border-color: var(--gold); color: #fff; }
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* ACCORDION CARD */
+.card {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  margin-bottom: 6px;
+}
+.card-trigger {
+  width: 100%;
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 24px;
+  padding: 22px 28px;
+  cursor: pointer;
+  text-align: left;
+  background: none; border: none;
+  transition: background .15s;
+}
+.card-trigger:hover { background: var(--warm); }
+.card.open > .card-trigger { background: var(--warm); }
+
+.card-title-wrap { flex: 1; }
+.card-num {
+  font-size: .65rem; letter-spacing: .2em; text-transform: uppercase;
+  color: var(--gold); font-weight: 500; margin-bottom: 4px;
+}
+.card-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.25rem; font-weight: 500; color: var(--brown); line-height: 1.3;
+}
+.card-meta {
+  margin-top: 5px; font-size: .78rem; color: var(--muted); line-height: 1.5;
+}
+.card-tag {
+  flex-shrink: 0; align-self: flex-start; margin-top: 2px;
+  font-size: .62rem; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--gold-dk); background: var(--warm);
+  padding: 3px 10px; font-weight: 500;
+}
+.card-arrow {
+  flex-shrink: 0; align-self: center;
+  font-size: .7rem; color: var(--gold);
+  transition: transform .25s;
+}
+.card.open .card-arrow { transform: rotate(180deg); }
+
+.card-body {
+  display: none;
+  border-top: 1px solid var(--line);
+  padding: 28px;
+}
+.card.open .card-body { display: block; }
+
+/* ── SCRIPT ROWS — the core readability fix ── */
+/*
+  Each slide/cena is a horizontal row with 3 columns:
+  [number] | [label + visual note] | [what to write / say]
+  But ALL text flows top-to-bottom within each column — no nested grids.
+*/
+
+.script { display: flex; flex-direction: column; gap: 0; }
+
+.script-row {
+  display: grid;
+  grid-template-columns: 52px 1fr 1fr;
+  gap: 0;
+  border-bottom: 1px solid var(--line);
+}
+.script-row:last-child { border-bottom: none; }
+
+/* header row */
+.script-head {
+  display: grid;
+  grid-template-columns: 52px 1fr 1fr;
+  gap: 0;
+  border-bottom: 2px solid var(--gold);
+  margin-bottom: 0;
+}
+.script-head-cell {
+  padding: 8px 16px;
+  font-size: .63rem; letter-spacing: .18em; text-transform: uppercase;
+  font-weight: 500; color: var(--gold);
+  background: rgba(138,107,58,.06);
+}
+.script-head-cell:first-child { padding-left: 0; text-align: center; }
+
+.script-num {
+  padding: 20px 0;
+  text-align: center;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.6rem; font-weight: 400; color: var(--gold);
+  line-height: 1; align-self: start; padding-top: 22px;
+}
+.script-visual {
+  padding: 20px 20px 20px 16px;
+  border-left: 1px solid var(--line);
+  font-size: .86rem; color: var(--muted); line-height: 1.7;
+}
+.script-visual strong {
+  display: block; font-size: .63rem; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--gold-dk); font-weight: 500;
+  margin-bottom: 6px;
+}
+.script-text {
+  padding: 20px 16px;
+  border-left: 1px solid var(--line);
+  font-size: .86rem; line-height: 1.7;
+}
+.script-text strong {
+  display: block; font-size: .63rem; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--gold-dk); font-weight: 500;
+  margin-bottom: 6px;
+}
+
+/* the actual quote / caption text */
+.fala {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 1.08rem;
+  color: var(--brown);
+  line-height: 1.55;
+  margin-bottom: 8px;
+}
+
+/* supporting / complementary text */
+.legenda {
+  font-size: .84rem;
+  color: var(--muted);
+  line-height: 1.7;
+  margin-top: 4px;
+}
+
+.cta-tag {
+  display: inline-block;
+  margin-top: 10px;
+  font-size: .65rem; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--gold); border: 1px solid var(--gold);
+  padding: 4px 12px; font-weight: 500;
+}
+
+/* ── STATIC POST (single block, no table) ── */
+.static-post {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  padding: 4px 0;
+}
+.static-post .sp-col strong {
+  display: block; font-size: .63rem; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--gold-dk); font-weight: 500;
+  margin-bottom: 8px; padding-bottom: 4px; border-bottom: 1px solid var(--line);
+}
+.static-post .sp-col p {
+  font-size: .86rem; color: var(--muted); line-height: 1.75;
+}
+
+/* ── PLAIN PANELS (Mensal, Captação, Danilo) ── */
+.plain-section { margin-bottom: 32px; }
+.plain-section h3 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.4rem; font-weight: 400;
+  color: var(--brown); margin-bottom: 6px;
+}
+.plain-section .ps-desc {
+  font-size: .87rem; color: var(--muted); line-height: 1.75;
+  max-width: 580px; margin-bottom: 20px;
+}
+
+.row-list { display: flex; flex-direction: column; gap: 12px; }
+.row-item {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--gold);
+  padding: 16px 20px;
+}
+.row-item .ri-label {
+  font-size: .63rem; letter-spacing: .16em; text-transform: uppercase;
+  color: var(--gold); font-weight: 500; margin-bottom: 4px;
+}
+.row-item .ri-visual {
+  font-size: .84rem; color: var(--muted); margin-bottom: 6px; line-height: 1.65;
+}
+.row-item .ri-text {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic; font-size: 1rem;
+  color: var(--brown); line-height: 1.5;
+}
+
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 20px; }
+.col-block {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 22px;
+}
+.col-block h4 {
+  font-size: .7rem; letter-spacing: .14em; text-transform: uppercase;
+  font-weight: 500; margin-bottom: 14px; padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.col-block.green h4 { color: var(--gold); }
+.col-block.red h4   { color: #8a3a2a; }
+.col-block ul { list-style: none; }
+.col-block ul li {
+  font-size: .87rem; color: var(--text); line-height: 1.7;
+  padding: 7px 0; border-bottom: 1px dotted var(--line);
+  display: flex; gap: 10px;
+}
+.col-block ul li:last-child { border-bottom: none; }
+.col-block.green ul li::before { content: '✓'; color: var(--gold); flex-shrink: 0; }
+.col-block.red   ul li::before { content: '✗'; color: #8a3a2a; flex-shrink: 0; }
+
+.three-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 20px; }
+.col-block ul li.plain::before { content: '→'; color: var(--gold); flex-shrink: 0; }
+
+/* FOOTER */
+footer {
+  border-top: 1px solid var(--line);
+  padding: 28px 48px;
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: .7rem; color: var(--muted); letter-spacing: .08em;
+}
+footer .f-brand {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: .95rem; letter-spacing: .25em; text-transform: uppercase;
+  color: var(--gold-dk); font-weight: 500;
+}
+
+@media (max-width: 700px) {
+  nav { padding: 0 20px; }
+  .page { padding: 32px 18px 80px; }
+  .card-trigger { padding: 18px 20px; }
+  .card-body { padding: 20px; }
+  .script-head, .script-row { grid-template-columns: 36px 1fr; }
+  .script-head-cell:last-child,
+  .script-text { display: none; }
+  .script-visual { border-left: none; }
+  .static-post { grid-template-columns: 1fr; }
+  .two-col, .three-col { grid-template-columns: 1fr; }
+  footer { flex-direction: column; gap: 8px; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">Projetti · Fourton</div>
+  <div class="nav-label">Roteiros de Conteúdo</div>
+</nav>
+
+<div class="page">
+
+  <header class="page-header">
+    <div class="page-eyebrow">Estratégia de Conteúdo · Lançamento</div>
+    <h1 class="page-title">Roteiros & <em>Posts</em> do Fourton</h1>
+    <p class="page-desc">Estrutura completa das publicações e vídeos. Clique em qualquer item para abrir o roteiro detalhado.</p>
+  </header>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('posts')">15 Posts</button>
+    <button class="tab-btn" onclick="showTab('videos')">7 Vídeos</button>
+    <button class="tab-btn" onclick="showTab('mensal')">Atualização Mensal</button>
+    <button class="tab-btn" onclick="showTab('captacao')">Direção de Captação</button>
+    <button class="tab-btn" onclick="showTab('danilo')">Estratégia Danilo</button>
+  </div>
+
+  <!-- ══════════════════════════════════ POSTS ══ -->
+  <div class="tab-panel active" id="tab-posts">
+
+    <!-- P01 -->
+    <div class="card">
+      <button class="card-trigger" onclick="toggleCard(this)">
+        <div class="card-title-wrap">
+          <div class="card-num">Post 01 · Carrossel</div>
+          <div class="card-title">"O Fourton não é apenas mais um prédio comercial."</div>
+          <div class="card-meta">Objetivo: Posicionar o Fourton como marco de arquitetura autoral</div>
+        </div>
+        <span class="card-tag">Institucional</span>
+        <span class="card-arrow">▼</span>
+      </button>
+      <div class="card-body">
+        <div class="script">
+          <div class="script-head">
+            <div class="script-head-cell">#</div>
+            <div class="script-head-cell">Visual — o que mostrar</div>
+            <div class="script-head-cell">Texto na tela</div>
+          </div>
+          <div class="script-row">
+            <div class="script-num">1</div>
+            <div class="script-visual">Fachada do Fourton em render realista ou foto da obra.</div>
+            <div class="script-text"><div class="fala">"O Fourton não é apenas mais um prédio comercial."</div></div>
+          </div>
+          <div class="script-row">
+            <div class="script-num">2</div>
+            <div class="script-visual">Vista aérea do entorno urbano — inserção do empreendimento.</div>
+            <div class="script-text"><div class="fala">"É o quarto de uma sequência que está transformando a paisagem da cidade."</div></div>
+          </div>
+          <div class="script-row">
+            <div class="script-num">3</div>
+            <div class="script-visual">Close em textura: concreto aparente, vidro, linhas da fachada.</div>
+            <div class="script-text"><div class="fala">"Arquitetura autoral."</div></div>
+          </div>
+          <div class="script-row">
+            <div class="script-num">4</div>
+            <div class="script-visual">Perspectiva da praça central com luz natural e pessoas.</div>
+            <div class="script-text"><div class="fala">"Espaços pensados para pessoas."</div></div>
+          </div>
+          <div class="script-row">
+            <div class="script-num">5</div>
+            <div class="script-visual">Detalhe de paisagismo. Estética clean e arejada.</div>
+            <div class="script-text">
+              <div class="fala">"Um empreendimento criado para permanecer relevante por décadas."</div>
+              <span class="cta-tag">Saiba mais no link da bio</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- P02 -->
+    <div class="card">
+      <button class="card-trigger" onclick="toggleCard(this)">
+        <div class="card-title-wrap">
+          <div class="card-num">Post 02 · Estático</div>
+          <div class="card-title">"Por que existe uma praça interna?"</div>
+          <div class="card-meta">Objetivo: Revelar a praça como gerador de convivência e valorização</div>
+        </div>
+        <span class="card-tag">Diferenciais</span>
+        <span class="card-arrow">▼</span>
+      </button>
+      <div class="card-body">
+        <div class="static-post">
+          <div class="sp-col">
+            <strong>Visual — o que mostrar</strong>
+            <p>Fotografia de alta qualidade capturando a praça interna de convivência. Valorizar o paisagismo e a entrada de luz zenital.</p>
+          </div>
+          <div class="sp-col">
+            <strong>Legenda</strong>
+            <p class="fala">"A praça interna do Fourton não é decoração."</p>
+            <p class="legenda">Ela foi projetada para atuar no dia a dia do prédio: promovendo convivência, melhorando a circulação e valorizando o patrimônio físico.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- P03 -->
+    <div class="card">
+      <button class="card-trigger" onclick="toggleCard(this)">
+        <div class="card-title-wrap">
+          <div class="card-num">Post 03 · Estático</div>
+          <div class="card-title">"Arquitetura que aproxima pessoas"</div>
+          <div class="card-meta">Objetivo: Mostrar a importância de fluxos e interações naturais</div>
+        </div>
+        <span class="card-tag">Diferenciais</span>
+        <span class="card-arrow">▼</span>
+      </button>
+      <div class="card-body">
+        <div class="static-post">
+          <div class="sp-col">
+            <strong>Visual — o que mostrar</strong>
+            <p>Foto dos corredores integrados ou dos elevadores panorâmicos com a praça ao fundo.</p>
+          </div>
+          <div class="sp-col">
+            <strong>Legenda</strong>
+            <p class="fala">"Pouca gente pensa na circulação quando compra uma sala comercial."</p>
+            <p class="legenda">Corredores amplos, elevadores panorâmicos e visão contínua da praça facilitam interações naturais entre os negócios do Fourton.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- P04 -->
+    <div class="card">
+      <button class="card-trigger" onclick="toggleCard(this)">
+        <div class="card-title-wrap">
+          <div class="card-num">Post 04 · Carrossel</div>
+          <div class="card-title">"Uma localização que trabalha por você"</div>
+          <div class="card-meta">Objetivo: Mostrar os benefícios da região sem mapas convencionais</div>
+        </div>
+        <span class="card-tag">Localização</span>
+        <span class="card-arrow">▼</span>
+      </button>
+      <div class="card-body">
+        <div class="script">
+          <div class="script-head">
+            <div class="script-head-cell">#</div>
+            <div class="script-head-cell">Visual — o que mostrar</div>
+            <div class="script-head-cell">Texto na tela</div>
+          </div>
+          <div class="script-row">
+            <div class="script-num">1</div>
+            <div class="script-visual">Drone estético — fachada do Fourton inserida no centro urbano.</div>
+            <div class="script-text"><div class="fala">"Uma localização que trabalha por você."</div></div>
+          </div>
+          <div class="script-row">
+            <div class="script-num">2</div>
+            <div class="script-visual">Foto representando comércio sofisticado ou reuniões de negócios na vizinhança.</div>
+            <div class="script-text"><div class="fala">"Comércio & Financeiro: feche negócios a minutos do seu escritório."</div></div>
+          </div>
+          <div class="script-row">
+            <div class="script-num">3</div>
+            <div class="script-visual">Foto de interiores premium de clínicas ou instituições educacionais próximas.</div>
+            <div class="script-text"><div class="fala">"Saúde & Educação: serviços essenciais a poucos passos."</div></div>
+          </div>
+          <div class="script-row">
+            <div class="script-num">4</div>
+            <div class="script-visual">Foto de gastronomia ou espaços de descompressão urbana.</div>
+            <div class="script-text"><div class="fala">"Entretenimento: conveniência para almoços corporativos e networking."</div></div>
+          </div>
+          <div class="script-row">
+            <div class="script-num">5</div>
+            <div class="script-visual">Detalhe do lobby com luz natural.</div>
+            <div class="script-text">
+              <div class="fala">"Posicione sua marca onde tudo está acessível."</div>
+              <span class="cta-tag">Agende um café com nossa equipe</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- P05 -->
+    <div class="card">
+      <button class="card-trigger" onclick="toggleCard(this)">
+        <div class="card-title-wrap">
+          <div class="card-num">Post 05 · Carrossel</div>
+          <div class="card-title">"Nem toda sala comercial atende qualquer negócio."</div>
+          <div class="card-meta">Objetivo: Apresentar a diversidade de tipologias de salas</div>
+        </div>
+        <span class="card-tag">Tipologias</span>
+        <span class="card-arrow">▼</span>
+      </button>
+      <div class="card-body">
+        <div class="script">
+          <div class="script-head">
+            <div class="script-head-cell">#</div>
+            <div class="script-head-cell">Visual — o que mostrar</div>
+            <div class="script-head-cell">Texto na tela</div>
+          </div>
+          <div class="script-row">
+            <div class="script-num">1</div>
+            <div class="script-visual">Perspectiva gráfica das divisões internas das salas.</div>
+            <div class="script-text"><div class="fala">"Nem toda sala comercial atende qualquer negócio."</div></div>
+          </div>
+          <div class="script-row">
+            <div class="script-num">2</div>
+            <div class="script-visual">Consultórios médicos ou salas de psicologia confortáveis.</div>
+            <div class="script-text"><div class="fala">"Consultórios e Clínicas: disposição ideal para acolhimento de pacientes."</div></div>
+          </div>
+          <div class="script-row">
+            <div class="script-num">3</div>
+            <div class="script-visual">Escritório premium de advocacia ou estúdio de arquitetura.</div>
+            <div class="script-text"><div class="fala">"Advocacia e Arquitetura: layouts que transmitem credibilidade."</div></div>
+          </div>
+          <div class="script-row">
+            <div class="script-num">4</div>
+            <div class="script-visual">Coworking moderno ou grandes salas integradas.</div>
+            <div class="script-text"><div class="fala">"Coworkings: planta flexível que acompanha o crescimento da sua marca."</div></div>
+          </div>
+          <div class="script-row">
+            <div class="script-num">5</div>
+            <div class="script-visual">Foto do projeto Fourton ou da maquete física.</div>
+            <div class="script-text">
+              <div class="fala">"O Fourton tem o formato certo para o seu negócio."</div>
+              <span class="cta-tag">Consulte as opções de tipologia</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- P06 -->
+    <div class="card">
+      <button class="card-trigger" onclick="toggleCard(this)">
+        <div class="card-title-wrap">
+          <div class="card-num">Post 06 · Estático</div>
+          <div class="card-title">"O que muda quando sua empresa está em um prédio autoral?"</div>
+          <div class="card-meta">Objetivo: Comunicar posicionamento de marca e credibilidade</div>
+        </div>
+        <span class="card-tag">Posicionamento</span>
+        <span class="card-arrow">▼</span>
+      </button>
+      <div class="card-body">
+        <div class="static-post">
+          <div class="sp-col">
+            <strong>Visual — o que mostrar</strong>
+            <p>Luz de fim de tarde no hall de entrada do Fourton. Valorizar sombra, concreto e sofisticação silenciosa.</p>
+          </div>
+          <div class="sp-col">
+            <strong>Legenda</strong>
+            <p class="fala">"A percepção de credibilidade do cliente começa antes do aperto de mãos."</p>
+            <p class="legenda">Estar sediado em um edifício de arquitetura autoral eleva instantaneamente a imagem da sua marca — transmitindo solidez, critério e vanguarda.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- P07 -->
+    <div class="card">
+      <button class="card-trigger" onclick="toggleCard(this)">
+        <div class="card-title-wrap">
+          <div class="card-num">Post 07 · Carrossel</div>
+          <div class="card-title">"Conheça os diferenciais de cada pavimento"</div>
+          <div class="card-meta">Objetivo: Detalhar o mix comercial por andar do Fourton</div>
+        </div>
+        <span class="card-tag">Diferenciais</span>
+        <span class="card-arrow">▼</span>
+      </button>
+      <div class="card-body">
+        <div class="script">
+          <div class="script-head">
+            <div class="script-head-cell">#</div>
+            <div class="script-head-cell">Visual — o que mostrar</div>
+            <div class="script-head-cell">Texto na tela</div>
+          </div>
+          <div class="script-row">
+            <div class="script-num">1</div>
+            <div class="script-visual">Render ou ilustração vertical completa indicando os níveis do edifício.</div>
+            <div class="script-text"><div class="fala">"Cada pavimento foi desenhado com uma inteligência própria."</div></div>
+          </div>
+          <div class="script-row">
+            <div class="script-num">2</div>
+            <div class="script-visual">Lojas do térreo integradas à calçada ativa.</div>
+            <div class="script-text"><div class="fala">"Térreo: lojas que conectam o prédio à rua."</div></div>
+          </div>
+          <div class="script-row">
+            <div class="script-num">3</div>
+            <div class="script-visual">Corredor do 2º andar com vista interna para a praça.</div>
+            <div class="script-text"><div class="fala">"2º Pavimento: salas com vista privilegiada para a praça central."</div></div>
+          </div>
+          <div class="script-row">
+            <div class="script-num">4</div>
+            <div class="script-visual">Salas do 3º andar com pátios e terraços externos.</div>
+            <div class="script-text"><div class="fala">"3º Pavimento: salas corporativas com área externa privativa."</div></div>
+          </div>
+          <div class="script-row">
+            <div class="script-num">5</div>
+            <div class="script-visual">Mezaninos e varandas panorâmicas do 4º e 5º andares.</div>
+            <div class="script-text"><div class="fala">"4º e 5º: tipologias modulares com mezanino e varanda integrada."</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- P08 -->
+    <div class="card">
+      <button class="card-trigger" onclick="toggleCard(this)">
+        <div class="card-title-wrap">
+          <div class="card-num">Post 08 · Estático</div>
+          <div class="card-title">"Sala comercial também valoriza patrimônio."</div>
+          <div class="card-meta">Objetivo: Atrair investidores com base em escassez e qualidade</div>
+        </div>
+        <span class="card-tag">Investidores</span>
+        <span class="card-arrow">▼</span>
+      </button>
+      <div class="card-body">
+        <div class="static-post">
+          <div class="sp-col">
+            <strong>Visual — o que mostrar</strong>
+            <p>Imagem macro de acabamentos nobres — concreto polido, pedra, esquadrias premium.</p>
+          </div>
+          <div class="sp-col">
+            <strong>Legenda</strong>
+            <p class="fala">"Proteger seu capital exige investir em ativos raros."</p>
+            <p class="legenda">A valorização de uma sala no Fourton apoia-se em três pilares: localização central insubstituível, arquitetura autoral e escassez de projetos desse padrão.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- P09 -->
+    <div class="card">
+      <button class="card-trigger" onclick="toggleCard(this)">
+        <div class="card-title-wrap">
+          <div class="card-num">Post 09 · Carrossel Estético</div>
+          <div class="card-title">"Por dentro do Fourton"</div>
+          <div class="card-meta">Objetivo: Mostrar texturas e detalhes construtivos</div>
+        </div>
+        <span class="card-tag">Design</span>
+        <span class="card-arrow">▼</span>
+      </button>
+      <div class="card-body">
+        <div class="script">
+          <div class="script-head">
+            <div class="script-head-cell">#</div>
+            <div class="script-head-cell">Visual — o que mostrar</div>
+            <div class="script-head-cell">Texto na tela</div>
+          </div>
+          <div class="script-row">
+            <div class="script-num">1</div>
+            <div class="script-visual">Detalhe marcante da fachada ou da entrada principal.</div>
+            <div class="script-text"><div class="fala">"A verdade da arquitetura está nos detalhes."</div></div>
+          </div>
+          <div class="script-row">
+            <div class="script-num">2</div>
+            <div class="script-visual">Macro de concreto aparente polido e esquadrias metálicas.</div>
+            <div class="script-text"><div class="fala">"Concreto e texturas nobres que conferem solidez visual."</div></div>
+          </div>
+          <div class="script-row">
+            <div class="script-num">3</div>
+            <div class="script-visual">Luz e reflexo refratando na fachada de vidro.</div>
+            <div class="script-text"><div class="fala">"Vidro e iluminação natural em harmonia contínua."</div></div>
+          </div>
+          <div class="script-row">
+            <div class="script-num">4</div>
+            <div class="script-visual">Paisagismo integrado aos caminhos da praça.</div>
+            <div class="script-text"><div class="fala">"Paisagismo concebido para equilibrar a rotina corporativa."</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- P10 -->
+    <div class="card">
+      <button class="card-trigger" onclick="toggleCard(this)">
+        <div class="card-title-wrap">
+          <div class="card-num">Post 10 · Estático</div>
+          <div class="card-title">"Você compraria uma sala apenas pelo metro quadrado?"</div>
+          <div class="card-meta">Objetivo: Questionar decisão por preço e elevar os diferenciais reais</div>
+        </div>
+        <span class="card-tag">Investidores</span>
+        <span class="card-arrow">▼</span>
+      </button>
+      <div class="card-body">
+        <div class="static-post">
+          <div class="sp-col">
+            <strong>Visual — o que mostrar</strong>
+            <p>Foto conceitual da obra em perspectiva imponente. Transmitir valor técnico e escala.</p>
+          </div>
+          <div class="sp-col">
+            <strong>Legenda</strong>
+            <p class="fala">"Preço é o que você paga. Valor é o que o imóvel entrega."</p>
+            <p class="legenda">Outros fatores importam mais: design autoral, praça interna, integração urbana, e circulação de clientes. Esses são os ativos invisíveis que sustentam a valorização.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- P11 -->
+    <div class="card">
+      <button class="card-trigger" onclick="toggleCard(this)">
+        <div class="card-title-wrap">
+          <div class="card-num">Post 11 · Carrossel</div>
+          <div class="card-title">"5 detalhes que passam despercebidos"</div>
+          <div class="card-meta">Objetivo: Destacar os diferenciais físicos ocultos no dia a dia</div>
+        </div>
+        <span class="card-tag">Diferenciais</span>
+        <span class="card-arrow">▼</span>
+      </button>
+      <div class="card-body">
+        <div class="script">
+          <div class="script-head">
+            <div class="script-head-cell">#</div>
+            <div class="script-head-cell">Visual — o que mostrar</div>
+            <div class="script-head-cell">Texto na tela</div>
+          </div>
+          <div class="script-row">
+            <div class="script-num">1</div>
+            <div class="script-visual">Estrutura da obra ou detalhe da maquete da praça central.</div>
+            <div class="script-text"><div class="fala">"5 detalhes da estrutura do Fourton que passam despercebidos."</div></div>
+          </div>
+          <div class="script-row">
+            <div class="script-num">2</div>
+            <div class="script-visual">Praça interna.</div>
+            <div class="script-text"><div class="fala">"1. Praça interna de convivência integrada."</div></div>
+          </div>
+          <div class="script-row">
+            <div class="script-num">3</div>
+            <div class="script-visual">Estrutura do poço dos elevadores.</div>
+            <div class="script-text"><div class="fala">"2. Elevadores panorâmicos com visão permanente da praça."</div></div>
+          </div>
+          <div class="script-row">
+            <div class="script-num">4</div>
+            <div class="script-visual">Corredor amplo e arejado.</div>
+            <div class="script-text"><div class="fala">"3. Circulação ampla e ventilação natural nos corredores."</div></div>
+          </div>
+          <div class="script-row">
+            <div class="script-num">5</div>
+            <div class="script-visual">Detalhes de planta técnica modular.</div>
+            <div class="script-text">
+              <div class="fala">"4 e 5. Integração urbana e tipologias modulares adaptáveis."</div>
+              <p class="legenda" style="margin-top:8px;">Essas escolhas garantem relevância por décadas.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- P12 -->
+    <div class="card">
+      <button class="card-trigger" onclick="toggleCard(this)">
+        <div class="card-title-wrap">
+          <div class="card-num">Post 12 · Carrossel</div>
+          <div class="card-title">"Quem se beneficia de uma sala no Fourton?"</div>
+          <div class="card-meta">Objetivo: Mapear os perfis de profissionais e investidores</div>
+        </div>
+        <span class="card-tag">Perfis</span>
+        <span class="card-arrow">▼</span>
+      </button>
+      <div class="card-body">
+        <div class="script">
+          <div class="script-head">
+            <div class="script-head-cell">#</div>
+            <div class="script-head-cell">Visual — o que mostrar</div>
+            <div class="script-head-cell">Texto na tela</div>
+          </div>
+          <div class="script-row">
+            <div class="script-num">1</div>
+            <div class="script-visual">Render elegante de escritórios modernos.</div>
+            <div class="script-text"><div class="fala">"Quem se beneficia de uma sala no Fourton?"</div></div>
+          </div>
+          <div class="script-row">
+            <div class="script-num">2</div>
+            <div class="script-visual">Médico / Psicólogo em ambiente acolhedor.</div>
+            <div class="script-text"><div class="fala">"Médico e Psicólogo: circulação acessível e humanizada para pacientes."</div></div>
+          </div>
+          <div class="script-row">
+            <div class="script-num">3</div>
+            <div class="script-visual">Advogado em escritório sóbrio e bem iluminado.</div>
+            <div class="script-text"><div class="fala">"Advogado: credibilidade institucional próxima ao polo corporativo."</div></div>
+          </div>
+          <div class="script-row">
+            <div class="script-num">4</div>
+            <div class="script-visual">Arquiteto ou empresa em espaço com identidade.</div>
+            <div class="script-text"><div class="fala">"Arquiteto e Empresa: espaço que é vitrine de design e marca."</div></div>
+          </div>
+          <div class="script-row">
+            <div class="script-num">5</div>
+            <div class="script-visual">Investidor — ativo de alto padrão.</div>
+            <div class="script-text">
+              <div class="fala">"Investidor: ativo raro, com valorização baseada em escassez e localização."</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- P13 -->
+    <div class="card">
+      <button class="card-trigger" onclick="toggleCard(this)">
+        <div class="card-title-wrap">
+          <div class="card-num">Post 13 · Estático</div>
+          <div class="card-title">"O Fourton em números"</div>
+          <div class="card-meta">Objetivo: Apresentar a estrutura física do projeto com clareza</div>
+        </div>
+        <span class="card-tag">Dados</span>
+        <span class="card-arrow">▼</span>
+      </button>
+      <div class="card-body">
+        <div class="static-post">
+          <div class="sp-col">
+            <strong>Visual — o que mostrar</strong>
+            <p>Design tipográfico: os números em destaque monumental com a fachada em marca d'água no fundo.</p>
+          </div>
+          <div class="sp-col">
+            <strong>Legenda</strong>
+            <p class="fala">"A estrutura do Fourton em números precisos."</p>
+            <p class="legenda">72 unidades · 14 lojas de rua · 58 salas corporativas · 5 pavimentos</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- P14 -->
+    <div class="card">
+      <button class="card-trigger" onclick="toggleCard(this)">
+        <div class="card-title-wrap">
+          <div class="card-num">Post 14 · Estático</div>
+          <div class="card-title">"Muito além de uma fachada bonita."</div>
+          <div class="card-meta">Objetivo: Explicar a filosofia conceitual do projeto</div>
+        </div>
+        <span class="card-tag">Institucional</span>
+        <span class="card-arrow">▼</span>
+      </button>
+      <div class="card-body">
+        <div class="static-post">
+          <div class="sp-col">
+            <strong>Visual — o que mostrar</strong>
+            <p>Foto artística da fachada contra-plongée (câmera de baixo para cima, concreto e céu).</p>
+          </div>
+          <div class="sp-col">
+            <strong>Legenda</strong>
+            <p class="fala">"Projetar fachadas marcantes é apenas metade do trabalho."</p>
+            <p class="legenda">O Fourton foi idealizado a partir da filosofia de integrar convivência ativa da praça com conveniência urbana — um edifício funcional e prazeroso de habitar diariamente.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- P15 -->
+    <div class="card">
+      <button class="card-trigger" onclick="toggleCard(this)">
+        <div class="card-title-wrap">
+          <div class="card-num">Post 15 · Estático</div>
+          <div class="card-title">"O futuro do centro comercial."</div>
+          <div class="card-meta">Objetivo: Falar sobre calçadas ativas e revitalização urbana</div>
+        </div>
+        <span class="card-tag">Institucional</span>
+        <span class="card-arrow">▼</span>
+      </button>
+      <div class="card-body">
+        <div class="static-post">
+          <div class="sp-col">
+            <strong>Visual — o que mostrar</strong>
+            <p>Perspectiva da integração das lojas do térreo com a calçada e o fluxo da rua.</p>
+          </div>
+          <div class="sp-col">
+            <strong>Legenda</strong>
+            <p class="fala">"Edifícios comerciais isolados no próprio muro pertencem ao passado."</p>
+            <p class="legenda">O Fourton responde com fachadas ativas, calçadas largas e circulação aberta — revitalizando a região e impulsionando a economia do entorno.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /posts -->
+
+  <!-- ══════════════════════════════════ VÍDEOS ══ -->
+  <div class="tab-panel" id="tab-videos">
+
+    <!-- V01 -->
+    <div class="card">
+      <button class="card-trigger" onclick="toggleCard(this)">
+        <div class="card-title-wrap">
+          <div class="card-num">Vídeo 01 · ~40 seg · Com Danilo</div>
+          <div class="card-title">Atualização da obra</div>
+          <div class="card-meta">Objetivo: Apresentar o progresso com autoridade técnica</div>
+        </div>
+        <span class="card-tag">Danilo</span>
+        <span class="card-arrow">▼</span>
+      </button>
+      <div class="card-body">
+        <div class="script">
+          <div class="script-head">
+            <div class="script-head-cell">#</div>
+            <div class="script-head-cell">Visual — o que mostrar</div>
+            <div class="script-head-cell">Fala / Legenda</div>
+          </div>
+          <div class="script-row">
+            <div class="script-num">1</div>
+            <div class="script-visual">0–10s · Danilo com capacete, caminhando pela obra e apontando para a estrutura.</div>
+            <div class="script-text"><div class="fala">"Mais uma etapa concluída no Fourton."</div></div>
+          </div>
+          <div class="script-row">
+            <div class="script-num">2</div>
+            <div class="script-visual">10–30s · Takes detalhados da laje ou pavimento recém-concluído. Equipe em ação.</div>
+            <div class="script-text"><div class="fala">"Finalizamos a concretagem desta laje. Com isso, os cinco pavimentos já mostram a escala que o projeto terá."</div></div>
+          </div>
+          <div class="script-row">
+            <div class="script-num">3</div>
+            <div class="script-visual">30–40s · Drone se afastando e revelando toda a estrutura no quarteirão.</div>
+            <div class="script-text">
+              <div class="fala">"Seguimos rigorosamente no prazo. Acompanhe a evolução do Fourton."</div>
+              <span class="cta-tag">Veja as atualizações no perfil</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- V02 -->
+    <div class="card">
+      <button class="card-trigger" onclick="toggleCard(this)">
+        <div class="card-title-wrap">
+          <div class="card-num">Vídeo 02 · ~30 seg · Institucional</div>
+          <div class="card-title">"Por que existe uma praça interna?"</div>
+          <div class="card-meta">Objetivo: Explicar a tese de humanização e iluminação natural</div>
+        </div>
+        <span class="card-tag">Institucional</span>
+        <span class="card-arrow">▼</span>
+      </button>
+      <div class="card-body">
+        <div class="script">
+          <div class="script-head">
+            <div class="script-head-cell">#</div>
+            <div class="script-head-cell">Visual — o que mostrar</div>
+            <div class="script-head-cell">Fala / Legenda</div>
+          </div>
+          <div class="script-row">
+            <div class="script-num">1</div>
+            <div class="script-visual">0–15s · Praça central com luz solar natural entrando pelo poço aberto. Movimento suave de câmera.</div>
+            <div class="script-text">
+              <div class="fala">"Por que o Fourton tem uma praça interna?"</div>
+              <p class="legenda" style="margin-top:6px;">Legenda na tela.</p>
+            </div>
+          </div>
+          <div class="script-row">
+            <div class="script-num">2</div>
+            <div class="script-visual">15–30s · Render com profissionais interagindo na praça.</div>
+            <div class="script-text"><div class="fala">"Ela integra fluxo, melhora o conforto térmico e traz luz de verdade para as salas comerciais."</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- V03 -->
+    <div class="card">
+      <button class="card-trigger" onclick="toggleCard(this)">
+        <div class="card-title-wrap">
+          <div class="card-num">Vídeo 03 · ~45 seg · Sem falas</div>
+          <div class="card-title">Tour por um pavimento</div>
+          <div class="card-meta">Objetivo: Mostrar a experiência espacial sem venda direta</div>
+        </div>
+        <span class="card-tag">Experiência</span>
+        <span class="card-arrow">▼</span>
+      </button>
+      <div class="card-body">
+        <div class="row-list">
+          <div class="row-item">
+            <div class="ri-label">Câmera</div>
+            <div class="ri-visual">FPV ou gimbal, caminhada fluida pelos corredores do 3º pavimento. Mostrar a largura do corredor, as entradas das salas e a vista de cima para a praça interna.</div>
+          </div>
+          <div class="row-item">
+            <div class="ri-label">Áudio</div>
+            <div class="ri-visual">Sem falas. Trilha corporativa minimalista — batidas limpas e pausadas.</div>
+          </div>
+          <div class="row-item">
+            <div class="ri-label">Texto na tela</div>
+            <div class="ri-text">"Pavimento 3 · Salas integradas ao pátio interno."</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- V04 -->
+    <div class="card">
+      <button class="card-trigger" onclick="toggleCard(this)">
+        <div class="card-title-wrap">
+          <div class="card-num">Vídeo 04 · ~45 seg · Com Danilo</div>
+          <div class="card-title">"3 diferenciais que poucas pessoas percebem"</div>
+          <div class="card-meta">Objetivo: Danilo apresenta os diferenciais na própria obra</div>
+        </div>
+        <span class="card-tag">Danilo</span>
+        <span class="card-arrow">▼</span>
+      </button>
+      <div class="card-body">
+        <div class="script">
+          <div class="script-head">
+            <div class="script-head-cell">#</div>
+            <div class="script-head-cell">Visual — o que mostrar</div>
+            <div class="script-head-cell">Fala</div>
+          </div>
+          <div class="script-row">
+            <div class="script-num">1</div>
+            <div class="script-visual">Danilo aponta para a estrutura do poço dos elevadores.</div>
+            <div class="script-text"><div class="fala">"O primeiro detalhe são os elevadores panorâmicos — você mantém a visão da praça mesmo em movimento."</div></div>
+          </div>
+          <div class="script-row">
+            <div class="script-num">2</div>
+            <div class="script-visual">Câmera acompanha Danilo caminhando pelo corredor largo.</div>
+            <div class="script-text"><div class="fala">"O segundo é a largura dos corredores — pensada para evitar confinamento e melhorar a ventilação."</div></div>
+          </div>
+          <div class="script-row">
+            <div class="script-num">3</div>
+            <div class="script-visual">Danilo mostra as paredes modulares e aberturas de uma sala.</div>
+            <div class="script-text"><div class="fala">"E o terceiro é a modulação das plantas — qualquer especialidade consegue adaptar o espaço."</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- V05 -->
+    <div class="card">
+      <button class="card-trigger" onclick="toggleCard(this)">
+        <div class="card-title-wrap">
+          <div class="card-num">Vídeo 05 · ~60 seg · Drone + Obra</div>
+          <div class="card-title">"Como nasce um empreendimento como o Fourton"</div>
+          <div class="card-meta">Objetivo: Narrar a tese de arquitetura autoral e intenção de projeto</div>
+        </div>
+        <span class="card-tag">Institucional</span>
+        <span class="card-arrow">▼</span>
+      </button>
+      <div class="card-body">
+        <div class="script">
+          <div class="script-head">
+            <div class="script-head-cell">#</div>
+            <div class="script-head-cell">Visual — o que mostrar</div>
+            <div class="script-head-cell">Fala / Narração</div>
+          </div>
+          <div class="script-row">
+            <div class="script-num">1</div>
+            <div class="script-visual">0–30s · Drone: voo lento recuando da obra no entardecer. Revelação das linhas e da inserção no centro.</div>
+            <div class="script-text"><div class="fala">"Antes da fundação começar, estudamos o impacto visual e a utilidade do projeto na rotina da cidade."</div></div>
+          </div>
+          <div class="script-row">
+            <div class="script-num">2</div>
+            <div class="script-visual">30–60s · Desenhos técnicos e equipe alinhando a estrutura no canteiro.</div>
+            <div class="script-text"><div class="fala">"O Fourton nasce com a tese de integrar design autoral e fluxo humano. Cada pilar é colocado para permanecer relevante no futuro."</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- V06 -->
+    <div class="card">
+      <button class="card-trigger" onclick="toggleCard(this)">
+        <div class="card-title-wrap">
+          <div class="card-num">Vídeo 06 · ~30 seg · Institucional</div>
+          <div class="card-title">"Uma sala comercial pode valorizar sua marca?"</div>
+          <div class="card-meta">Objetivo: Mostrar que o prédio gera credibilidade automática</div>
+        </div>
+        <span class="card-tag">Institucional</span>
+        <span class="card-arrow">▼</span>
+      </button>
+      <div class="card-body">
+        <div class="row-list">
+          <div class="row-item">
+            <div class="ri-label">Visual</div>
+            <div class="ri-visual">Takes lentos: profissionais caminhando no hall, reuniões corporativas, renders com luz limpa.</div>
+          </div>
+          <div class="row-item">
+            <div class="ri-label">Narração ou legenda</div>
+            <div class="ri-text">"O cliente avalia seu padrão antes mesmo de você iniciar a apresentação."</div>
+          </div>
+          <div class="row-item">
+            <div class="ri-label">Complemento de texto</div>
+            <div class="ri-visual">Estar em um edifício de arquitetura autoral confere credibilidade automática para marcas jurídicas e profissionais liberais.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- V07 -->
+    <div class="card">
+      <button class="card-trigger" onclick="toggleCard(this)">
+        <div class="card-title-wrap">
+          <div class="card-num">Vídeo 07 · Série de Reels · FAQ</div>
+          <div class="card-title">Perguntas Frequentes</div>
+          <div class="card-meta">Objetivo: Sanar dúvidas de clientes e investidores</div>
+        </div>
+        <span class="card-tag">FAQ</span>
+        <span class="card-arrow">▼</span>
+      </button>
+      <div class="card-body">
+        <div class="script">
+          <div class="script-head">
+            <div class="script-head-cell">#</div>
+            <div class="script-head-cell">Visual — o que mostrar</div>
+            <div class="script-head-cell">Pergunta + Resposta</div>
+          </div>
+          <div class="script-row">
+            <div class="script-num">1</div>
+            <div class="script-visual">Texto dinâmico minimalista sobre takes de drone.</div>
+            <div class="script-text">
+              <div class="fala">"Quantas salas e lojas tem o Fourton?"</div>
+              <p class="legenda" style="margin-top:6px;">72 unidades: 14 lojas de rua e 58 salas corporativas.</p>
+            </div>
+          </div>
+          <div class="script-row">
+            <div class="script-num">2</div>
+            <div class="script-visual">Desenho técnico simplificado das divisórias modulares.</div>
+            <div class="script-text">
+              <div class="fala">"As salas atendem qualquer especialidade?"</div>
+              <p class="legenda" style="margin-top:6px;">Sim. A modulação técnica permite adaptar a planta para clínicas, advocacias, consultórios de psicologia e coworkings premium.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /videos -->
+
+  <!-- ══════════════════════════════════ MENSAL ══ -->
+  <div class="tab-panel" id="tab-mensal">
+    <div class="plain-section">
+      <h3>Atualização Mensal da Obra</h3>
+      <p class="ps-desc">Use estes modelos para guiar as capturas mensais de evolução da obra. O objetivo é mostrar avanço concreto com credibilidade técnica e narrativa envolvente.</p>
+      <div class="row-list">
+        <div class="row-item">
+          <div class="ri-label">Modelo A · Antes × Depois</div>
+          <div class="ri-visual">Montagem lado a lado ou transição gradual: o terreno na fundação versus a estrutura atual dos pavimentos.</div>
+          <div class="ri-text">"O que antes era apenas fundação, hoje já se consolida na paisagem urbana do centro."</div>
+        </div>
+        <div class="row-item">
+          <div class="ri-label">Modelo B · Conclusão de Etapa</div>
+          <div class="ri-visual">Takes focados no trabalho finalizado neste mês (concretagem, alvenaria, painéis, fiação primária etc.).</div>
+          <div class="ri-text">"Concluímos mais uma etapa. O padrão técnico do Fourton se materializa em cada centímetro executado."</div>
+        </div>
+        <div class="row-item">
+          <div class="ri-label">Modelo C · Bastidores com Danilo</div>
+          <div class="ri-visual">Danilo analisando a planta ao lado da equipe e apontando detalhes construtivos específicos.</div>
+          <div class="ri-text">"O controle técnico da liderança garante que cada detalhe respeite o desenho original do Fourton."</div>
+        </div>
+        <div class="row-item">
+          <div class="ri-label">Modelo D · Curiosidade Técnica</div>
+          <div class="ri-visual">Takes aproximados de materiais ou técnicas aplicadas — algo que o público não veria normalmente.</div>
+          <div class="ri-text">"Essa é a estrutura que permite que as salas tenham total flexibilidade de modulação interna."</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════ CAPTAÇÃO ══ -->
+  <div class="tab-panel" id="tab-captacao">
+    <div class="plain-section">
+      <h3>Direção de Captação</h3>
+      <p class="ps-desc">Instruções práticas para foto e vídeo na obra. Foco em limpeza de enquadramento, luz trabalhada e valorização de texturas.</p>
+      <div class="three-col">
+        <div class="col-block">
+          <h4>Drone</h4>
+          <ul>
+            <li class="plain">Voo lento, ângulo baixo para cima (contra-plongée).</li>
+            <li class="plain">Subida vertical paralela à fachada.</li>
+            <li class="plain">Pôr do sol refratando nas janelas de vidro.</li>
+            <li class="plain">Afastamento lateral revelando o polo comercial do entorno.</li>
+          </ul>
+        </div>
+        <div class="col-block">
+          <h4>Internas</h4>
+          <ul>
+            <li class="plain">Caminhada fluida com estabilizador pelos corredores.</li>
+            <li class="plain">Plano estático nas entradas das salas.</li>
+            <li class="plain">Enquadramento zenital a partir do centro da praça.</li>
+            <li class="plain">Acompanhamento dos vãos dos elevadores.</li>
+          </ul>
+        </div>
+        <div class="col-block">
+          <h4>Textura & Detalhe</h4>
+          <ul>
+            <li class="plain">Macro de concreto aparente e esquadrias.</li>
+            <li class="plain">Detalhes de vidro, ferro e paisagismo integrado.</li>
+            <li class="plain">Canteiro limpo e organizado — sinal de padrão técnico.</li>
+            <li class="plain">Equipe trabalhando ativamente nos acabamentos.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════ DANILO ══ -->
+  <div class="tab-panel" id="tab-danilo">
+    <div class="plain-section">
+      <h3>Estratégia com Danilo</h3>
+      <p class="ps-desc">Como formatar as aparições do Danilo como porta-voz técnico e engenheiro responsável pela execução do Fourton.</p>
+      <div class="two-col">
+        <div class="col-block green">
+          <h4>✓ Como filmar</h4>
+          <ul>
+            <li>Sempre em movimento — caminhando, analisando vigas ou orientando equipes.</li>
+            <li>Falas diretas e curtas — máximo 40 segundos por Reel.</li>
+            <li>Equipamentos de segurança visíveis: capacete, colete e bota técnica.</li>
+            <li>Narração ilustrada por cortes de drone ou imagens aproximadas da obra.</li>
+          </ul>
+        </div>
+        <div class="col-block red">
+          <h4>✗ O que evitar</h4>
+          <ul>
+            <li>Entrevistas estáticas, sentado ou em frente a paredes lisas.</li>
+            <li>Monólogos longos com jargões que o investidor não compreende.</li>
+            <li>Leitura mecânica de scripts — as falas devem soar espontâneas.</li>
+            <li>Comportamentos caricatos ou trends de humor de redes sociais.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /page -->
+
+<footer>
+  <div class="f-brand">Projetti · Fourton</div>
+  <div>Roteirização de Lançamento · Material de Uso Interno</div>
+</footer>
+
+<script>
+function showTab(name) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+function toggleCard(btn) {
+  btn.closest('.card').classList.toggle('open');
+}
+</script>
+</body>
+</html>
